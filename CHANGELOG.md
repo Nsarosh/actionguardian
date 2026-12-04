@@ -10,12 +10,15 @@ and rule behavior without a major-version bump.
 First public version. Unreleased: the package has not been published to
 PyPI and the public repository does not exist yet.
 
-> **⚠️ License decision pending maintainer confirmation.** `pyproject.toml`
-> already declares `license = { text = "MIT" }`, and `LICENSE` in this repo
-> is written as MIT to match it — but the plan (`PLAN.md` §3) left the
-> license open as **MIT vs Apache-2.0**, with the user to decide before
-> Stage 10. MIT is used here as the working default only. **Do not publish
-> or tag a release until the maintainer confirms the license choice.**
+> **License decided: Apache License 2.0** (maintainer confirmation
+> 2026-12-04). `pyproject.toml` declares `license = { text = "Apache-2.0" }`
+> and `LICENSE` in this repo is the Apache License 2.0.
+
+### Changed
+
+- License: MIT → Apache License 2.0 (maintainer decision 2026-12-04);
+  `LICENSE`, `pyproject.toml`, README, CONTRIBUTING, and PLAN updated to
+  match.
 
 ### Added
 

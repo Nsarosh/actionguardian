@@ -158,8 +158,7 @@ example should be the rule's own `secure_example` where it fits.
    (online checks, HTML reports, new output formats) without a plan
    change — see `PLAN.md` §2, "Explicitly out of v1 scope".
 6. By contributing, you agree your contributions are licensed under the
-   project's license (MIT — see `LICENSE`; note the license choice is
-   awaiting maintainer confirmation, see `CHANGELOG.md`).
+   project's license (Apache License 2.0 — see `LICENSE`).
 
 ## Release process (maintainers)
 

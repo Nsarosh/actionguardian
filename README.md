@@ -567,7 +567,4 @@ style, and the PR process. Security reports: see
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). **Note:** the license choice (MIT vs
-Apache-2.0) was left open in the plan and is awaiting the maintainer's
-confirmation; the package metadata already declares MIT, so the LICENSE
-file matches it. See [`CHANGELOG.md`](CHANGELOG.md).
+Apache License 2.0 — see [`LICENSE`](LICENSE).

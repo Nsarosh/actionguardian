@@ -225,8 +225,7 @@ the workflow or fetching a URL.
 4. **Packaging** (`pyproject.toml`): setuptools, `src/` layout, console script,
    `requires-python = ">=3.12"`, `dependencies = ["PyYAML"]`, project metadata
    (name `actionguardian`, description "Security intelligence for GitHub Actions.",
-   license — **[OPEN: MIT vs Apache-2.0 — S3 proposes, user decides before
-   Stage 10]**), classifiers, README as long description. `pip install .` from a
+   license — Apache-2.0 (decided by the maintainer 2026-12-04)), classifiers, README as long description. `pip install .` from a
    clean checkout must work; `pip install -e .` for development.
 5. **GitHub Action** (`action.yml` + `.github/workflows/actionguardian.yml` example):
    composite action per ARCHITECTURE.md §10, `permissions: contents: read` only,
@@ -311,6 +310,6 @@ the workflow or fetching a URL.
 - `--show-taint` debug output: default no (S3 decides).
 - Terminal verbosity split (S3 decides; default must fit a CI log).
 - Composite vs. Docker action (default composite; revisit after v1).
-- License: MIT vs Apache-2.0 (S3 proposes; user decides before Stage 10).
+- License: Apache-2.0 (decided by the maintainer 2026-12-04).
 - `refs.py` vs. `ActionRef` inside `expressions.py` (S2 decides).
 - One module per rule vs. per family (S2 decides).
