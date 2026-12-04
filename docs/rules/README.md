@@ -12,7 +12,7 @@ and the engine disagree; the engine wins, and the page should be fixed.
 - [AG003 — Suspicious or tainted action reference](AG003.md)
 - [AG004 — Excessive token permissions](AG004.md)
 - [AG005 — Missing permissions block](AG005.md)
-- [AG006 — Permission inconsistency / `secrets: inherit`](AG006.md)
+- [AG006 — `secrets: inherit` passes all secrets](AG006.md)
 - [AG007 — Direct script injection](AG007.md)
 - [AG008 — Cross-step taint to shell sink](AG008.md)
 - [AG009 — Script injection via github-script / evaluated expression](AG009.md)

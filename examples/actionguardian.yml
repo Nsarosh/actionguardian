@@ -1,0 +1,25 @@
+# examples/actionguardian.yml — example configuration.
+# Copy to actionguardian.yml in your repo root and adjust. All fields are
+# optional; unknown fields are an error, not ignored.
+version: 1
+
+# Severity at or above which the scan fails (exit 1).
+fail_on: high
+
+# Per-rule severity overrides (shown in every report header).
+severity:
+  AG003: medium
+
+# Which files to scan (globs, relative to this file).
+paths:
+  include:
+    - ".github/workflows/**/*.yml"
+  exclude:
+    - ".github/workflows/fixtures/**"
+
+# Config-file suppressions require a reason and an expiry date.
+# suppressions:
+#   - rule: AG005
+#     path: ".github/workflows/release.yml"
+#     reason: "Release job intentionally needs contents:write; reviewed 2026-12-04."
+#     expires: 2027-03-01

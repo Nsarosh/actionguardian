@@ -272,7 +272,7 @@ AG002  unpinned-action-branch  [CRITICAL]  A `uses:` reference uses a branch ref
 AG003  suspicious-action-ref  [HIGH]  A `uses:` value contains an expression, a Docker action without a digest, or a local path escaping the repo.
 AG004  excessive-permissions  [HIGH]  `permissions: write-all`, or a broad write scope at workflow level when no job narrows it.
 AG005  missing-permissions  [MEDIUM]  No `permissions:` at workflow level and no job-level `permissions:` anywhere — the token inherits the repository default.
-AG006  permission-inconsistency  [MEDIUM]  A job grants a write scope the workflow-level block denies or omits, or a reusable-workflow call uses `secrets: inherit`.
+AG006  secrets-inherit  [MEDIUM]  A reusable-workflow call uses `secrets: inherit`, passing every secret to the called workflow.
 AG007  script-injection  [CRITICAL]  An untrusted expression interpolated directly into a `run:` block.
 AG008  cross-step-taint  [CRITICAL]  Untrusted data reaches a `run:` sink through env vars, outputs, or GITHUB_ENV/GITHUB_OUTPUT.
 AG009  github-script-injection  [HIGH]  Untrusted data inside `actions/github-script` `script:` input, or an evaluated code expression.
@@ -543,12 +543,16 @@ rule catalog: [`PLAN.md`](PLAN.md).
   vulnerability database; they are out of v1 scope by design.
 - **No Markdown/HTML reports in v1.** Terminal, JSON, and SARIF only.
 - **SHA-pinning autofix is not implemented** (see Autofix above).
-- **AG013/AG006 disagree on one shape.** A workflow that grants
-  `security-events: write` per-job (for SARIF upload) while the
-  workflow-level block does not list it trips AG006 Medium; listing the
-  scope at workflow level instead trips AG013 High on jobs that narrow to
-  read-only. See `examples/github-action-sarif.yml`. The per-job shape is
-  the documented least-privilege pattern; the AG006 note is expected there.
+- **AG013/AG006 interaction (resolved in Round 2).** AG013's leg (b) now
+  uses a job's *effective* permissions (job-level replaces workflow-level),
+  and AG006 no longer flags per-job write grants. The recommended shape —
+  a restrictive workflow-level block plus per-job grants — scans clean on
+  both rules. See `examples/github-action-sarif.yml`.
+- **AG010(c) does not follow secrets through `GITHUB_OUTPUT`.** A secret
+  written to `$GITHUB_OUTPUT` is flagged at the write site, but a
+  downstream step that reads the value back through `needs.*.outputs.*`
+  is not flagged at the use site. The secret itself is still caught at
+  the write site, so this is a completeness gap, not a blind spot.
 - **A clean scan does not prove a workflow safe.** Static analysis cannot
   determine whether referenced third-party code is trustworthy, and cannot
   see runtime behavior. See [`SECURITY.md`](SECURITY.md).

@@ -1,0 +1,11 @@
+name: t
+on: push
+permissions: {contents: read}
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: node:20@sha256:abc123
+    steps:
+      - run: echo hi

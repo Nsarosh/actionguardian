@@ -110,7 +110,7 @@ class AG005MissingPermissions(Rule):
 
 class AG006PermissionInconsistency(Rule):
     metadata = RuleMetadata(
-        id="AG006", name="permission-inconsistency", title="`secrets: inherit` passes all secrets",
+        id="AG006", name="secrets-inherit", title="`secrets: inherit` passes all secrets",
         default_severity=Severity.MEDIUM,
         description="A reusable-workflow call uses `secrets: inherit`, passing every secret to the called workflow.",
         references=REFS, categories=("permissions",))

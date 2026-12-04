@@ -1,0 +1,11 @@
+name: t
+on: push
+permissions: {contents: read}
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@${{ github.event.inputs.ref }}
+      - uses: docker://alpine:3.19
+      - uses: ../shared/action

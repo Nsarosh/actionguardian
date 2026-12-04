@@ -1,0 +1,37 @@
+# examples/vulnerable.yml — demo workflow with KNOWN findings.
+# Each labeled block names the rule it triggers. Do NOT use as a template
+# for real workflows; see clean.yml for the secure counterpart.
+name: vulnerable-demo
+
+on:
+  pull_request_target:  # AG012/AG013: privileged trigger
+    types: [opened]
+
+permissions: write-all  # AG004: excessive token permissions
+
+jobs:
+  build:
+    runs-on: [self-hosted]  # AG017: self-hosted runner on a fork-controllable trigger
+    # NOTE: no timeout-minutes on this job — AG018.
+    steps:
+      # AG002: branch ref (moves on every run).
+      - uses: actions/setup-node@main
+      # AG001: mutable tag instead of a full SHA.
+      - uses: actions/checkout@v4
+        with:
+          # AG012 (pwn request): pull_request_target + checkout of the PR head.
+          # AG014: attacker-controlled ref.
+          ref: ${{ github.event.pull_request.head.sha }}
+      # AG003: Docker action without a digest.
+      - uses: docker://alpine:3.19
+        with:
+          args: echo hi
+      # AG007: untrusted PR title interpolated directly into a run: block.
+      - run: |
+          echo "Title: ${{ github.event.pull_request.title }}"
+      # AG010: secret printed to logs.
+      - run: echo "${{ secrets.DEPLOY_TOKEN }}"
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      # AG016: remote script piped into an interpreter.
+      - run: curl -fsSL https://example.com/install.sh | bash

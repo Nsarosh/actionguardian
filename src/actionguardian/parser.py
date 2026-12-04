@@ -179,6 +179,48 @@ def _str_or_list(node, anchors: dict) -> str | list[str] | dict | None:
     return None
 
 
+_VALID_PERMISSION_STRINGS = ("read-all", "write-all", "none")
+_VALID_PERMISSION_LEVELS = ("read", "write", "none")
+
+
+def _permissions_value(node, anchors: dict, lines, path: str,
+                       diagnostics: list[ParseDiagnostic], where: str) -> dict[str, str] | str | None:
+    """Parse a ``permissions:`` value; emit an AG000 diagnostic for values GitHub cannot accept.
+
+    GitHub accepts a mapping of scope -> read/write/none, or one of the
+    strings read-all / write-all / none. Anything else (a number, a list,
+    an unknown string, a garbage level) is silently meaningless if kept, so
+    it is diagnosed and dropped instead of being treated as absent.
+    """
+    node = _resolve(node, anchors)
+    if isinstance(node, ScalarNode):
+        value = _scalar_value(node)
+        if isinstance(value, str) and value.strip().lower() in _VALID_PERMISSION_STRINGS:
+            return value.strip().lower()
+        diagnostics.append(ParseDiagnostic(
+            rule_id="AG000", severity="informational", path=path,
+            line=node.start_mark.line + 1, column=node.start_mark.column + 1,
+            message=f"Invalid `permissions:` value {value!r} for {where}; expected a mapping or one of read-all/write-all/none."))
+        return None
+    if isinstance(node, MappingNode):
+        mapping = _str_mapping(node, anchors, lines, path, diagnostics)
+        valid: dict[str, str] = {}
+        for scope, level in mapping.items():
+            if level.strip().lower() in _VALID_PERMISSION_LEVELS:
+                valid[scope] = level.strip().lower()
+            else:
+                diagnostics.append(ParseDiagnostic(
+                    rule_id="AG000", severity="informational", path=path,
+                    line=node.start_mark.line + 1, column=node.start_mark.column + 1,
+                    message=f"Invalid permission level {level!r} for scope `{scope}` in {where}; expected read/write/none."))
+        return valid
+    diagnostics.append(ParseDiagnostic(
+        rule_id="AG000", severity="informational", path=path,
+        line=node.start_mark.line + 1, column=node.start_mark.column + 1,
+        message=f"Invalid `permissions:` value for {where}; expected a mapping or one of read-all/write-all/none."))
+    return None
+
+
 def _parse_step(node, anchors, lines, path, job_id, index, diagnostics) -> Step:
     node = _resolve(node, anchors)
     fields: dict[str, object] = {}
@@ -258,11 +300,7 @@ def _parse_job(job_id, node, anchors, lines, path, diagnostics) -> Job:
     permissions: dict[str, str] | str | None = None
     perm_node = fields.get("permissions")
     if perm_node is not None:
-        perm_node = _resolve(perm_node, anchors)
-        if isinstance(perm_node, ScalarNode):
-            permissions = str(_scalar_value(perm_node))
-        elif isinstance(perm_node, MappingNode):
-            permissions = _str_mapping(perm_node, anchors, lines, path, diagnostics)
+        permissions = _permissions_value(perm_node, anchors, lines, path, diagnostics, f"job `{job_id}`")
     secrets: dict[str, str] | str | None = None
     secrets_node = fields.get("secrets")
     if secrets_node is not None:
@@ -356,11 +394,7 @@ def parse_workflow_text(text: str, path: str) -> tuple[Workflow | None, list[Par
     permissions: dict[str, str] | str | None = None
     perm_node = fields.get("permissions")
     if perm_node is not None:
-        perm_node = _resolve(perm_node, anchors)
-        if isinstance(perm_node, ScalarNode):
-            permissions = str(_scalar_value(perm_node))
-        elif isinstance(perm_node, MappingNode):
-            permissions = _str_mapping(perm_node, anchors, lines, path, diagnostics)
+        permissions = _permissions_value(perm_node, anchors, lines, path, diagnostics, "the workflow")
     on_raw = None
     if "on" in fields:
         on_raw = _node_to_value(fields["on"], anchors, lines, path, diagnostics)

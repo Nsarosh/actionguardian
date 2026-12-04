@@ -1,0 +1,37 @@
+# .github/workflows/actionguardian.yml — dogfood: ActionGuardian scans itself.
+#
+# This is also the complete example of the Action in use. It runs on every
+# pull request and every push to main, and gates on findings at/above high.
+# The job needs `contents: read` only — no token scopes beyond that, no
+# network, no secrets.
+#
+# SARIF upload is deliberately NOT in this file: uploading to code scanning
+# needs `security-events: write`, and under the current engine that scope
+# anywhere in the workflow trips AG013 on the checkout job (leg (b) counts
+# workflow-level write scopes even for jobs that narrow to read-only — see
+# the S3 report) or AG006 on the upload job. The SARIF-upload variant lives
+# in examples/github-action-sarif.yml instead, with that interaction noted.
+name: ActionGuardian
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Scan workflows
+        id: guardian
+        uses: ./
+        with:
+          path: .github/workflows
+          fail-on: high

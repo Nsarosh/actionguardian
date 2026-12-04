@@ -1,0 +1,12 @@
+name: t
+on: push
+permissions: {contents: read}
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl --fail -o install.sh https://example.com/install.sh
+          sha256sum -c install.sha256
+          bash install.sh

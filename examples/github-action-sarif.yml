@@ -1,0 +1,70 @@
+# examples/github-action-sarif.yml — ActionGuardian with SARIF upload.
+#
+# Variant of .github/workflows/actionguardian.yml that also uploads results
+# to GitHub code scanning (annotations + Security tab). The SARIF report is
+# passed between jobs as an artifact; only the `upload-sarif` job holds
+# `security-events: write`.
+#
+# NOTE (current engine behavior, 2026-12-04): this file scans with one
+# Medium AG006 note on the `upload-sarif` job — it grants `security-events:
+# write`, which the workflow-level block does not list. That is the
+# least-privilege shape GitHub documents (job permissions replace
+# workflow permissions), and the note is expected here, not a defect.
+# If the workflow-level block listed the scope instead, AG013 would fire
+# High on the `scan` job (its leg (b) counts workflow-level write scopes
+# even for jobs that narrow to read-only). The two rules disagree on this
+# shape; see the S3 report. The gate itself still passes at fail-on high.
+name: ActionGuardian with SARIF
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Scan workflows
+        id: guardian
+        uses: ./
+        with:
+          path: .github/workflows
+          fail-on: high
+          sarif-output: actionguardian.sarif
+      # Always upload the report, even when the gate fails, so the findings
+      # still reach code scanning.
+      - name: Upload SARIF report as artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: actionguardian-sarif
+          path: actionguardian.sarif
+          if-no-files-found: error
+
+  upload-sarif:
+    needs: scan
+    # Run even when the gate fails, so findings still reach code scanning.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Download SARIF report
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: actionguardian-sarif
+          path: .
+      - name: Upload SARIF to code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: actionguardian.sarif

@@ -1,0 +1,96 @@
+# action.yml — ActionGuardian GitHub Action (composite, ARCHITECTURE.md §10).
+#
+# Permissions: this Action needs `contents: read` ONLY. It makes no network
+# requests in its default scan, needs no token, never modifies the repository,
+# never exposes secrets, and never opens pull requests. SARIF upload is NOT
+# baked into this Action — it is a separate step in the calling workflow
+# (see .github/workflows/actionguardian.yml), so users who only want the gate
+# do not need `security-events: write`.
+#
+# Outputs (GitHub Actions output variables):
+#   exit-code      — the actionguardian exit code (0 pass, 1 findings at/above
+#                     fail-on, 2 usage/config error, 3 internal error).
+#   findings-count — number of findings (only when format is json or sarif).
+#   sarif-path     — path of the SARIF report, when sarif-output is set.
+#
+# Requirements: the runner needs Python >= 3.12 (ubuntu-latest provides it).
+# The Action installs actionguardian from its own checked-out source
+# ($GITHUB_ACTION_PATH) when available — so the version scanned with is
+# exactly the Action version pinned by `uses:`, and the repo's own dogfood
+# workflow works before any PyPI release. It falls back to PyPI (optionally
+# pinned with `version`) when the source is not present.
+name: "ActionGuardian"
+description: "Security intelligence for GitHub Actions — scan workflows for misconfigurations."
+inputs:
+  path:
+    description: "Path(s) to scan (space-separated files or directories)"
+    default: ".github/workflows"
+  fail-on:
+    description: "Severity that fails the build: critical|high|medium|low|informational|never"
+    default: "high"
+  config:
+    description: "Path to actionguardian.yml (default: discover in scan root)"
+    default: ""
+  format:
+    description: "Report format: terminal|json|sarif (ignored when sarif-output is set)"
+    default: "terminal"
+  sarif-output:
+    description: "If set, write the SARIF report to this path (forces --format sarif)"
+    default: ""
+  version:
+    description: "actionguardian version to install from PyPI (only used when the action source is not available to install from)"
+    default: ""
+outputs:
+  exit-code:
+    description: "The actionguardian exit code (0 pass, 1 findings at/above fail-on)"
+    value: ${{ steps.scan.outputs.exit-code }}
+  findings-count:
+    description: "Number of findings (only when format is json or sarif)"
+    value: ${{ steps.scan.outputs.findings-count }}
+  sarif-path:
+    description: "Path of the SARIF report, when sarif-output is set"
+    value: ${{ steps.scan.outputs.sarif-path }}
+runs:
+  using: "composite"
+  steps:
+    - name: Install ActionGuardian
+      shell: bash
+      run: |
+        if [ -f "$GITHUB_ACTION_PATH/pyproject.toml" ]; then
+          python3 -m pip install --quiet "$GITHUB_ACTION_PATH"
+        elif [ -n "${{ inputs.version }}" ]; then
+          python3 -m pip install --quiet "actionguardian==${{ inputs.version }}"
+        else
+          python3 -m pip install --quiet actionguardian
+        fi
+    - name: Scan workflows
+      id: scan
+      shell: bash
+      run: |
+        set +e
+        ARGS=()
+        if [ -n "${{ inputs.config }}" ]; then
+          ARGS+=(--config "${{ inputs.config }}")
+        fi
+        ARGS+=(--fail-on "${{ inputs.fail-on }}")
+        REPORT=""
+        if [ -n "${{ inputs.sarif-output }}" ]; then
+          ARGS+=(--format sarif --output "${{ inputs.sarif-output }}")
+          REPORT="${{ inputs.sarif-output }}"
+          echo "sarif-path=${{ inputs.sarif-output }}" >> "$GITHUB_OUTPUT"
+        elif [ "${{ inputs.format }}" = "json" ] || [ "${{ inputs.format }}" = "sarif" ]; then
+          REPORT="${RUNNER_TEMP}/actionguardian-report.${{ inputs.format }}"
+          ARGS+=(--format "${{ inputs.format }}" --output "$REPORT")
+        else
+          ARGS+=(--format terminal)
+        fi
+        # Word-split the path input on purpose: it is a space-separated list.
+        # shellcheck disable=SC2086
+        actionguardian check ${{ inputs.path }} "${ARGS[@]}"
+        SCAN_EXIT=$?
+        echo "exit-code=$SCAN_EXIT" >> "$GITHUB_OUTPUT"
+        if [ -n "$REPORT" ] && [ -f "$REPORT" ]; then
+          COUNT=$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d.get('findings', d.get('runs',[{}])[0].get('results',[]))))" "$REPORT")
+          echo "findings-count=$COUNT" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$SCAN_EXIT"
