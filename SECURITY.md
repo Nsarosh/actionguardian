@@ -16,20 +16,47 @@ not treat a zero-finding report as a safety verdict.
 ## Reporting a vulnerability in ActionGuardian itself
 
 If you find a security issue in ActionGuardian (the analyzer, the GitHub
-Action, or this repository), please report it privately so it can be fixed
-before it is disclosed:
+Action, or this repository), please report it **privately** through
+GitHub's Private Vulnerability Reporting, so it can be fixed before it is
+disclosed. **Do not open a public issue, pull request, or discussion for
+a vulnerability, and do not post about it publicly (including on social
+media) until a fix is available.** There is no email reporting channel
+and no bug bounty program — Private Vulnerability Reporting is the only
+supported channel.
 
-- **Email the maintainer** — the reporting address will be published here
-  once the public repository exists. Until then, open a **private**
-  report through the repository's security advisory flow if one is
-  available; do not open a public issue for a vulnerability.
-- Include: the version (`actionguardian version`), a minimal workflow or
-  input that reproduces the issue, and what you expected vs. what happened.
-- Do not include real secrets, tokens, or private repository contents in
-  the report. Use obviously fake values (`ghp_FAKE…`, `secrets.FAKE`).
+### How to report privately
 
-We will acknowledge the report, fix it, and credit you in the release
-notes unless you ask not to be named. There is no bug bounty program.
+1. Go to the repository's **Security** tab.
+2. Click **"Report a vulnerability"**. This opens a private security
+   advisory that only you and the maintainers can see — nothing about it
+   is public until the maintainers publish it.
+3. Describe the issue in the advisory form:
+   - What the issue is, what impact it could have, and which component
+     it affects (analyzer, GitHub Action, or repository).
+   - The version you tested with (`actionguardian version`).
+   - A minimal workflow or input that reproduces the issue, and what you
+     expected vs. what happened.
+4. Submit. The report stays private while the maintainers confirm and
+   fix it.
+
+Do not include real secrets, tokens, or private repository contents in
+the report. Use obviously fake values (`ghp_FAKE…`, `secrets.FAKE`).
+
+### Responsible disclosure
+
+- Give the maintainers a reasonable time to confirm, fix, and release
+  the issue before any public disclosure. Disclosure is coordinated: a
+  fix is released first, then a security advisory is published.
+- The maintainers will acknowledge your report, keep you informed while
+  the fix is in progress, and credit you in the release notes and the
+  advisory unless you ask not to be named.
+
+> **Maintainer note (pre-launch):** Private Vulnerability Reporting must
+> be enabled in the repository settings (Settings → Code security and
+> analysis → Private vulnerability reporting) **before the public launch**
+> — the "Report a vulnerability" button does not appear until it is on.
+> The public repository does not exist yet, so this setting cannot be
+> verified until the repository is created.
 
 ## Scope
 
