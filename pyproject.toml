@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actionguardian"
+version = "0.1.0"
+description = "Security intelligence for GitHub Actions."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = ["PyYAML>=6.0"]
+authors = [{ name = "ActionGuardian Contributors" }]
+
+[project.scripts]
+actionguardian = "actionguardian.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "jsonschema>=4.0", "types-PyYAML>=6.0"]  # jsonschema: SARIF schema validation in tests; types-PyYAML: mypy needs yaml stubs
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
