@@ -709,8 +709,9 @@ public JSON output in v1 (it is large); **[OPEN]** whether S3 adds a
 
 - `$schema`: `https://json.schemastore.org/sarif-2.1.0.json`, `version: "2.1.0"`.
 - One `run` per scan; `tool.driver.name: "ActionGuardian"`,
-  `informationUri` = the repo URL (once public; until then the docs URL placeholder
-  **[OPEN — S3: use the GitHub repo URL once created]**), `rules[]` built from the
+  `informationUri` = the public repository URL
+  (https://github.com/Nsarosh/actionguardian, created 2026-12-04),
+  `rules[]` built from the
   registry (id, name, shortDescription, fullDescription, helpUri per rule,
   `defaultConfiguration.level`: `error` for Critical/High, `warning` for Medium,
   `note` for Low/Informational; `properties` carry `severity`, `confidence`,

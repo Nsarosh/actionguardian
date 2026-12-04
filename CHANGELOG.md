@@ -19,6 +19,8 @@ PyPI and the public repository does not exist yet.
 - License: MIT → Apache License 2.0 (maintainer decision 2026-12-04);
   `LICENSE`, `pyproject.toml`, README, CONTRIBUTING, and PLAN updated to
   match.
+- SARIF `informationUri` restored: it now points at the public repository
+  (https://github.com/Nsarosh/actionguardian), created 2026-12-04.
 
 ### Added
 

@@ -74,12 +74,12 @@ def test_sarif_levels_map_severity():
     assert by_rule["AG018"]["level"] == "note"    # Low
 
 
-def test_sarif_has_no_information_uri():
-    # Stage 9 audit (2026-12-04): informationUri pointed at the public
-    # repository URL, which does not exist yet (404). It is optional in
-    # SARIF 2.1.0, so it is omitted; helpUri still comes from references.
+def test_sarif_has_information_uri():
+    # Public repository created 2026-12-04 (Nsarosh/actionguardian), so the
+    # driver informationUri points at it. It was omitted in the Stage 9
+    # audit (2026-12-04) because the repository did not exist yet (404).
     result = scan_paths(["examples/vulnerable.yml"])
     sarif = build_sarif(result, tool_version="0.1.0", rules=list(REGISTRY.values()))
     driver = sarif["runs"][0]["tool"]["driver"]
-    assert "informationUri" not in driver
+    assert driver["informationUri"] == "https://github.com/Nsarosh/actionguardian"
     assert all("helpUri" in r for r in driver["rules"])

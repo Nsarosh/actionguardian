@@ -18,10 +18,11 @@ from actionguardian.reporters._common import (
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SARIF_VERSION = "2.1.0"
-# NOTE (Stage 9 audit, 2026-12-04): the driver used to carry an
-# informationUri pointing at the project's public repository URL, but the
-# repository is not public yet, so the URL 404s. informationUri is optional
-# in SARIF 2.1.0, so it is omitted until the public repository exists.
+# Public repository URL, used as the SARIF driver informationUri.
+# (Stage 9 audit, 2026-12-04, omitted it because the repository did not
+# exist yet and the URL 404d; restored 2026-12-04 once the public
+# repository was created at this URL.)
+PROJECT_URL = "https://github.com/Nsarosh/actionguardian"
 # Rule-level helpUri falls back to nothing when a rule has no references
 # (all shipped rules have references, so helpUri is normally present).
 
@@ -181,6 +182,7 @@ def build_sarif(result, *, tool_version: str, rules=None) -> dict:
                 "driver": {
                     "name": "ActionGuardian",
                     "version": tool_version,
+                    "informationUri": PROJECT_URL,
                     "rules": [rule_entries[k] for k in sorted(rule_entries)],
                 }
             },
